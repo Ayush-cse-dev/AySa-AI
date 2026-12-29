@@ -1,0 +1,15 @@
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1026);--side:light-dark(#eef0fb,#141a3a);--fg:light-dark(#141a3a,#eef0fb)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 "Segoe UI",system-ui,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit;background:var(--bg);border:1px solid #8884;border-radius:8px;padding:8px 12px}
+button{cursor:pointer}.primary{background:linear-gradient(120deg,#3730a3,#9333ea);color:#fff;border:0}
+.brand{display:flex;gap:10px;align-items:center;font-weight:700;font-size:20px}.brand img{width:34px}
+.landing{min-height:100vh;display:flex;flex-wrap:wrap;gap:48px;align-items:center;justify-content:center;padding:24px}
+.landing section{max-width:520px}h1{font-size:clamp(32px,5vw,52px);line-height:1.1}.slogan{color:#0891b2;font-weight:600}
+form{display:flex;flex-direction:column;gap:12px;width:min(360px,100%);padding:24px;background:var(--side);border-radius:16px}
+.app{display:flex;height:100dvh}aside{width:270px;background:var(--side);display:flex;flex-direction:column;gap:10px;padding:14px}
+nav{flex:1;overflow:auto}nav div{display:flex}nav button{border:0;background:none}nav button:first-child{flex:1;text-align:left;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.on{background:#9333ea33;border-radius:8px}
+.app main{flex:1;display:flex;flex-direction:column;min-width:0}header,footer{display:flex;gap:8px;padding:12px}textarea{flex:1;resize:none}
+.chat{flex:1;overflow:auto;padding:12px max(12px,calc(50% - 390px))}.welcome{text-align:center;padding-top:10vh}.welcome button{margin:4px}
+article{margin:14px 0}article.user{background:var(--side);padding:1px 16px;border-radius:14px;width:fit-content;max-width:85%;margin-left:auto}pre{overflow:auto;background:#0b1026;color:#eef0fb;padding:12px;border-radius:8px}
+[role=alert]{color:#e11d48;padding:0 12px}.menu{display:none}
+@media(max-width:700px){.menu{display:block}aside{position:fixed;inset:0 auto 0 0;z-index:2;transform:translateX(-100%)}aside.open{transform:none}}
