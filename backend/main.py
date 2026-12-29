@@ -4,6 +4,7 @@ import bcrypt, jwt
 from fastapi import FastAPI, Depends, HTTPException
 from fastapi.responses import StreamingResponse
 from fastapi.security import HTTPBearer
+from fastapi.staticfiles import StaticFiles
 from openai import AsyncOpenAI
 from pydantic import BaseModel, EmailStr, Field
 from sqlalchemy import select
@@ -99,7 +100,7 @@ def delete(cid: int, uid=Depends(me)):
 
 @app.post("/api/chat")
 def chat(b: Chat, uid=Depends(me)):
-    if not KEY: raise HTTPException(503, "Add AI_API_KEY to backend/.env and restart the backend")
+    if not KEY: raise HTTPException(503, "AI_API_KEY is not set")
     if b.model not in MODELS: raise HTTPException(400, "Model not enabled")
     with Session() as s:
         if b.conversation_id:
@@ -113,7 +114,7 @@ def chat(b: Chat, uid=Depends(me)):
     async def stream():
         out = ""
         try:
-            client = AsyncOpenAI(api_key=KEY, base_url=os.getenv("AI_BASE_URL") or None)
+            client = AsyncOpenAI(api_key=KEY, base_url=os.getenv("AI_BASE_URL") or None, timeout=45, max_retries=0)
             res = await client.chat.completions.create(model=b.model, messages=past, stream=True)
             async for chunk in res:
                 t = chunk.choices[0].delta.content if chunk.choices else None
@@ -121,10 +122,14 @@ def chat(b: Chat, uid=Depends(me)):
                     out += t; yield t
         except Exception as e:
             print("AI error:", e)
-            yield "\n\n**The AI provider returned an error.** Check the backend terminal."
+            yield "\n\n**The AI provider returned an error.** Check the server logs."
         finally:
             if out:
                 with Session() as s:
                     if s.get(Conversation, cid):
                         s.add(Message(conversation_id=cid, role="assistant", content=out)); s.commit()
     return StreamingResponse(stream(), media_type="text/plain", headers={"X-Conversation-Id": str(cid)})
+
+# Serves the website. Keep this at the bottom.
+if os.path.isdir("../frontend/dist"):
+    app.mount("/", StaticFiles(directory="../frontend/dist", html=True))
